@@ -384,7 +384,7 @@ html.lenis, html.lenis body {
 
 /* Galería: anillo de fotos y tarjeta (inspirado en el carrusel circular de referencia) */
 .photo-ring {
-  --d: min(120vh, 140vw);
+  --d: min(140vh, 150vw);
   --s: calc(220 / var(--n) * 1vh);
   --r: calc(var(--d) / 2 - var(--s) / 2);
   --time: 60s;
@@ -411,7 +411,7 @@ html.lenis, html.lenis body {
 .photo-ring__stage {
   position: absolute;
   left: 50%;
-  top: 72%;
+  top: 100%;
   width: var(--d);
   height: var(--d);
   transform: translate(-50%, -50%);
@@ -485,18 +485,7 @@ html.lenis, html.lenis body {
   border-radius: 24%;
 }
 
-.photo-ring__fade {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 20%;
-  background: linear-gradient(color-mix(in srgb, var(--bg) 0%, transparent), var(--bg));
-  pointer-events: none;
-  z-index: 1;
-}
-
-.photo-ring:hover .photo-ring__ring,
+.photo-ring:has(.photo-ring__item:hover) .photo-ring__ring,
 .photo-ring.is-paused .photo-ring__ring {
   animation-play-state: paused;
 }
@@ -648,10 +637,7 @@ html.lenis, html.lenis body {
 
 @media (max-width: 768px) {
   .photo-ring {
-    --d: min(120vh, 150vw);
-  }
-  .photo-ring__stage {
-    top: 65%;
+    --d: min(140vh, 150vw);
   }
 }
 

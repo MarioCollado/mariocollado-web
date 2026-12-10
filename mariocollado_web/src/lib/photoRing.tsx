@@ -130,8 +130,6 @@ export default function PhotoRing({ photos, labels }: PhotoRingProps) {
         </div>
       </div>
 
-      <div className="photo-ring__fade" aria-hidden="true" />
-
       {active && activeIndex !== null && createPortal(
         <div
           className="photo-card-overlay"
