@@ -381,37 +381,46 @@ html.lenis, html.lenis body {
 .lenis.lenis-stopped {
   overflow: hidden;
 }
-/* Galería: anillo de fotos y tarjeta */
+
+/* Galería: anillo de fotos y tarjeta (inspirado en el carrusel circular de referencia) */
 .photo-ring {
-  --s: min(24vw, 150px);
-  --d: min(78vw, 560px);
+  --d: min(120vh, 140vw);
+  --s: calc(220 / var(--n) * 1vh);
   --r: calc(var(--d) / 2 - var(--s) / 2);
   --time: 60s;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rem;
+  position: relative;
   width: 100%;
+  height: 100svh;
+  overflow: hidden;
 }
 
 .photo-ring__hint {
+  position: absolute;
+  top: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
   color: var(--muted);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-align: center;
+  white-space: nowrap;
 }
 
 .photo-ring__stage {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  top: 72%;
   width: var(--d);
   height: var(--d);
-  max-width: 100%;
+  transform: translate(-50%, -50%);
 }
 
-.photo-ring__rotor {
+.photo-ring__ring {
   position: absolute;
   inset: 0;
+  border-radius: 50%;
   animation: photo-ring-spin var(--time) linear infinite;
 }
 
@@ -430,26 +439,17 @@ html.lenis, html.lenis body {
   top: calc(var(--r) * -1);
   width: var(--s);
   height: var(--s);
-  transform: translate(-50%, -50%);
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
-}
-
-.photo-ring__upright {
-  display: block;
-  width: 100%;
-  height: 100%;
-  rotate: calc(var(--i) * -360deg / var(--n));
-}
-
-.photo-ring__spin {
-  display: block;
-  width: 100%;
-  height: 100%;
-  animation: photo-ring-unspin var(--time) linear infinite;
-  transition: filter 0.4s ease, opacity 0.4s ease;
+  transform: translate(-50%, -50%) scale(calc(1 + var(--amp, 0)));
+  opacity: var(--itemOpacity, 1);
+  filter: blur(var(--itemBlur, 0px));
+  transition:
+    transform 0.35s var(--itemDelay, 0ms) cubic-bezier(0.3, -0.46, 0.6, 2.1),
+    opacity 0.6s ease,
+    filter 0.6s ease;
 }
 
 .photo-ring__img {
@@ -457,29 +457,48 @@ html.lenis, html.lenis body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border: 2px solid var(--frame);
-  transition: transform 0.4s ease;
+  border-radius: 24%;
 }
 
-.photo-ring__item:hover .photo-ring__img {
-  transform: scale(1.06);
+.photo-ring__item::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -24px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--frame);
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.photo-ring__item:hover::after,
+.photo-ring__item:focus-visible::after {
+  opacity: 1;
 }
 
 .photo-ring__item:focus-visible {
   outline: 2px solid var(--fg);
-  outline-offset: 4px;
+  outline-offset: 6px;
+  border-radius: 24%;
 }
 
-.photo-ring:hover .photo-ring__rotor,
-.photo-ring:hover .photo-ring__spin,
-.photo-ring.is-paused .photo-ring__rotor,
-.photo-ring.is-paused .photo-ring__spin {
+.photo-ring__fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20%;
+  background: linear-gradient(color-mix(in srgb, var(--bg) 0%, transparent), var(--bg));
+  pointer-events: none;
+  z-index: 1;
+}
+
+.photo-ring:hover .photo-ring__ring,
+.photo-ring.is-paused .photo-ring__ring {
   animation-play-state: paused;
-}
-
-.photo-ring:has(.photo-ring__item:hover) .photo-ring__item:not(:hover) .photo-ring__spin {
-  filter: blur(3px);
-  opacity: 0.45;
 }
 
 .photo-card-overlay {
@@ -489,21 +508,25 @@ html.lenis, html.lenis body {
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--bg) 40%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .photo-card {
   position: relative;
-  width: min(340px, 90vw);
-  padding: 1rem;
-  background: var(--bg);
+  width: min(320px, 90vw);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
   color: var(--fg);
-  border: 3px solid var(--frame);
+  border: 2px solid var(--frame);
+  border-radius: 8px;
   box-shadow: 0 0 0 1px var(--line);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  overflow: hidden;
   --gx: 50%;
   --gy: 50%;
-  animation: photo-card-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: photo-card-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .photo-card::after {
@@ -513,52 +536,73 @@ html.lenis, html.lenis body {
   pointer-events: none;
   background: radial-gradient(
     circle at var(--gx) var(--gy),
-    color-mix(in srgb, var(--frame) 55%, transparent),
+    color-mix(in srgb, var(--frame) 45%, transparent),
     transparent 55%
   );
   mix-blend-mode: screen;
-  opacity: 0.6;
+  opacity: 0.5;
+}
+
+.photo-card__head {
+  display: grid;
+  grid-template-columns: 30px 1fr 30px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.photo-card__index {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.photo-card__title {
+  margin: 0;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .photo-card__close {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  z-index: 1;
-  width: 2rem;
-  height: 2rem;
-  font-size: 1.25rem;
+  justify-self: end;
+  width: 30px;
+  height: 30px;
+  font-size: 1.125rem;
   line-height: 1;
   color: var(--fg);
-  background: var(--bg);
+  background: none;
   border: 1px solid var(--line);
+  border-radius: 4px;
   cursor: pointer;
 }
 
-.photo-card__top {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.75rem;
-  color: var(--muted);
-  padding-bottom: 0.5rem;
+.photo-card__body {
+  padding: 1rem 1.5rem 1.25rem;
 }
 
-.photo-card__media img {
+.photo-card__type {
+  margin: 0 0 0.75rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.photo-card__media {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  border: 1px solid var(--line);
-}
-
-.photo-card__title {
-  margin: 0.75rem 0 0.5rem;
-  font-size: 1.125rem;
+  border-radius: 6px;
 }
 
 .photo-card__meta {
   display: grid;
   gap: 0.25rem;
+  margin: 0.75rem 0 0;
   font-size: 0.75rem;
 }
 
@@ -577,7 +621,7 @@ html.lenis, html.lenis body {
   margin-top: 1rem;
   font-size: 0.75rem;
   color: var(--fg);
-  border-bottom: 1px solid var(--fg);
+  border-bottom: 1px dotted var(--line);
 }
 
 .gallery-empty {
@@ -591,15 +635,10 @@ html.lenis, html.lenis body {
   to { transform: rotate(360deg); }
 }
 
-@keyframes photo-ring-unspin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(-360deg); }
-}
-
 @keyframes photo-card-in {
   from {
     opacity: 0;
-    transform: perspective(900px) rotateY(-90deg) scale(0.92);
+    transform: perspective(900px) rotateY(-90deg) scale(0.8);
   }
   to {
     opacity: 1;
@@ -607,14 +646,22 @@ html.lenis, html.lenis body {
   }
 }
 
+@media (max-width: 768px) {
+  .photo-ring {
+    --d: min(120vh, 150vw);
+  }
+  .photo-ring__stage {
+    top: 65%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .photo-ring__rotor,
-  .photo-ring__spin,
+  .photo-ring__ring,
   .photo-card {
     animation: none;
   }
-  .photo-ring__spin,
-  .photo-ring__img {
+  .photo-ring__item,
+  .photo-ring__item::after {
     transition: none;
   }
 }

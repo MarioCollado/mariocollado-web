@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { createPortal } from "react-dom";
 import type { Photo } from "../data/photos";
 
 export interface PhotoRingLabels {
@@ -17,8 +18,32 @@ interface PhotoRingProps {
   labels: PhotoRingLabels;
 }
 
+const AMP = 0.15;
+const FALLOFF = 0.33;
+const DELAY_MS = 60;
+
+// Distancia mínima entre dos posiciones de un anillo de n elementos.
+const ringDistance = (a: number, b: number, n: number) => {
+  const raw = Math.abs(a - b);
+  return Math.min(raw, n - raw);
+};
+
+// Estilo de cada miniatura según su distancia a la que tiene el cursor.
+const neighbourStyle = (index: number, hovered: number | null, n: number): CSSProperties => {
+  if (hovered === null) return {};
+  const d = ringDistance(index, hovered, n);
+  const opacity = Math.min(1, Math.max(0.4, 0.4 + 0.6 * (1 - d / Math.max(1, Math.floor(n / 4)))));
+  return {
+    "--amp": (AMP * Math.exp(-FALLOFF * d)).toFixed(4),
+    "--itemOpacity": opacity.toFixed(3),
+    "--itemBlur": `${d}px`,
+    "--itemDelay": `${d * DELAY_MS}ms`,
+  } as CSSProperties;
+};
+
 export default function PhotoRing({ photos, labels }: PhotoRingProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -48,7 +73,9 @@ export default function PhotoRing({ photos, labels }: PhotoRingProps) {
     return <p className="gallery-empty font-mono">{labels.empty}</p>;
   }
 
+  const n = photos.length;
   const active = activeIndex !== null ? photos[activeIndex] : null;
+
   const handleGlow = (event: ReactPointerEvent<HTMLElement>) => {
     if (reducedMotion) return;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -59,14 +86,15 @@ export default function PhotoRing({ photos, labels }: PhotoRingProps) {
   return (
     <div
       className={`photo-ring${active ? " is-paused" : ""}`}
-      style={{ "--n": photos.length } as CSSProperties}
+      style={{ "--n": n } as CSSProperties}
       role="region"
       aria-label={labels.label}
+      onPointerLeave={() => setHoveredIndex(null)}
     >
       <p className="photo-ring__hint font-mono">{labels.title}</p>
 
       <div className="photo-ring__stage">
-        <div className="photo-ring__rotor">
+        <div className="photo-ring__ring">
           {photos.map((photo, index) => (
             <div
               className="photo-ring__slot"
@@ -76,29 +104,35 @@ export default function PhotoRing({ photos, labels }: PhotoRingProps) {
               <button
                 type="button"
                 className="photo-ring__item"
-                style={{ "--frame": photo.color } as CSSProperties}
+                style={
+                  {
+                    "--frame": photo.color,
+                    ...neighbourStyle(index, hoveredIndex, n),
+                  } as CSSProperties
+                }
                 aria-label={photo.alt}
+                onPointerEnter={() => setHoveredIndex(index)}
+                onFocus={() => setHoveredIndex(index)}
+                onBlur={() => setHoveredIndex(null)}
                 onClick={() => setActiveIndex(index)}
               >
-                <span className="photo-ring__upright">
-                  <span className="photo-ring__spin">
-                    <img
-                      className="photo-ring__img"
-                      src={photo.src}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      draggable={false}
-                    />
-                  </span>
-                </span>
+                <img
+                  className="photo-ring__img"
+                  src={photo.src}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                />
               </button>
             </div>
           ))}
         </div>
       </div>
 
-      {active && activeIndex !== null && (
+      <div className="photo-ring__fade" aria-hidden="true" />
+
+      {active && activeIndex !== null && createPortal(
         <div
           className="photo-card-overlay"
           onClick={(event) => {
@@ -114,41 +148,47 @@ export default function PhotoRing({ photos, labels }: PhotoRingProps) {
             style={{ "--frame": active.color } as CSSProperties}
             onPointerMove={handleGlow}
           >
-            <button
-              type="button"
-              className="photo-card__close"
-              aria-label={labels.close}
-              onClick={() => setActiveIndex(null)}
-            >
-              ×
-            </button>
-            <header className="photo-card__top font-mono">
-              <span>{String(activeIndex + 1).padStart(2, "0")}</span>
-              <span>{labels.type}</span>
+            <header className="photo-card__head">
+              <span className="photo-card__index font-mono">
+                {String(activeIndex + 1).padStart(2, "0")}
+              </span>
+              <h3 className="photo-card__title">{active.alt}</h3>
+              <button
+                type="button"
+                className="photo-card__close"
+                aria-label={labels.close}
+                onClick={() => setActiveIndex(null)}
+              >
+                ×
+              </button>
             </header>
-            <div className="photo-card__media">
-              <img src={active.src} alt={active.alt} draggable={false} />
+
+            <div className="photo-card__body">
+              <p className="photo-card__type font-mono">{labels.type}</p>
+              <img className="photo-card__media" src={active.src} alt={active.alt} draggable={false} />
+
+              <dl className="photo-card__meta font-mono">
+                {active.date && (
+                  <div>
+                    <dt>{labels.date}</dt>
+                    <dd>{active.date}</dd>
+                  </div>
+                )}
+                {active.place && (
+                  <div>
+                    <dt>{labels.place}</dt>
+                    <dd>{active.place}</dd>
+                  </div>
+                )}
+              </dl>
+
+              <a className="photo-card__link font-mono" href={active.src} target="_blank" rel="noreferrer">
+                {labels.fullSize}
+              </a>
             </div>
-            <h3 className="photo-card__title">{active.alt}</h3>
-            <dl className="photo-card__meta font-mono">
-              {active.date && (
-                <div>
-                  <dt>{labels.date}</dt>
-                  <dd>{active.date}</dd>
-                </div>
-              )}
-              {active.place && (
-                <div>
-                  <dt>{labels.place}</dt>
-                  <dd>{active.place}</dd>
-                </div>
-              )}
-            </dl>
-            <a className="photo-card__link font-mono" href={active.src} target="_blank" rel="noreferrer">
-              {labels.fullSize}
-            </a>
           </article>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );
