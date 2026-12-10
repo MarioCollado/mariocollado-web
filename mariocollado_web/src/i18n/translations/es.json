@@ -74,12 +74,13 @@
   },
   "gallery": {
     "title": "Galería",
-    "pause": "Pausar movimiento",
-    "play": "Reanudar movimiento",
-    "empty": "No hay imágenes disponibles.",
     "label": "Galería de fotografías",
-    "prev": "Anterior",
-    "next": "Siguiente"
+    "empty": "No hay imágenes disponibles.",
+    "close": "Cerrar",
+    "fullSize": "Ver a tamaño completo",
+    "type": "Fotografía",
+    "date": "Fecha",
+    "place": "Lugar"
   },
   "disciplines": {
     "title": "Mis intereses ",

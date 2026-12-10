@@ -74,12 +74,13 @@
   },
   "gallery": {
     "title": "Gallery",
-    "pause": "Pause motion",
-    "play": "Resume motion",
-    "empty": "No images are available.",
-    "label": "Photo gallery",
-    "prev": "Previous",
-    "next": "Next"
+    "label": "Photography gallery",
+    "empty": "No images available.",
+    "close": "Close",
+    "fullSize": "View full size",
+    "type": "Photograph",
+    "date": "Date",
+    "place": "Place"
   },
   "disciplines": {
     "title": "Disciplines",

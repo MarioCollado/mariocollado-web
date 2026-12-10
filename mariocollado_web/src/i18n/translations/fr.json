@@ -74,12 +74,13 @@
   },
   "gallery": {
     "title": "Galerie",
-    "pause": "Mettre en pause",
-    "play": "Reprendre le mouvement",
-    "empty": "Aucune image disponible.",
     "label": "Galerie de photographies",
-    "prev": "Précédent",
-    "next": "Suivant"
+    "empty": "Aucune image disponible.",
+    "close": "Fermer",
+    "fullSize": "Voir en taille réelle",
+    "type": "Photographie",
+    "date": "Date",
+    "place": "Lieu"
   },
   "disciplines": {
     "title": "Disciplines",

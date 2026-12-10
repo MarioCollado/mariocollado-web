@@ -1,6 +1,6 @@
 ---
 import { getLangFromUrl, useTranslations } from "@/i18n/utils";
-import CarouselComponent from "../../lib/carousel";
+import PhotoRing from "../../lib/photoRing";
 import { photos } from "../../data/photos";
 
 const t = useTranslations(getLangFromUrl(Astro.url));
@@ -94,12 +94,18 @@ const cells = [
 </section>
 
 <section id="gallery" class="mx-auto flex min-h-[100svh] max-w-[1440px] scroll-mt-24 flex-col justify-center border-t border-line px-4 py-12 md:px-10">
-  <CarouselComponent
+  <PhotoRing
     photos={photos}
-    galleryLabel={t("gallery.title")}
-    pauseLabel={t("gallery.pause")}
-    playLabel={t("gallery.play")}
-    emptyLabel={t("gallery.empty")}
+    labels={{
+      title: t("gallery.title"),
+      label: t("gallery.label"),
+      empty: t("gallery.empty"),
+      close: t("gallery.close"),
+      fullSize: t("gallery.fullSize"),
+      type: t("gallery.type"),
+      date: t("gallery.date"),
+      place: t("gallery.place"),
+    }}
     client:visible
   />
 </section>
