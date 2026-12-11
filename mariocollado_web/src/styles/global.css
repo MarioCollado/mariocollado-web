@@ -98,7 +98,7 @@ html.lenis, html.lenis body {
 
 /* Galería: anillo de fotos y tarjeta (inspirado en el carrusel circular de referencia) */
 .photo-ring {
-  --d: min(140vh, 150vw);
+  --d: min(170vh, 175vw);
   --s: calc(220 / var(--n) * 1vh);
   --r: calc(var(--d) / 2 - var(--s) / 2);
   --time: 60s;
@@ -353,7 +353,7 @@ html.lenis, html.lenis body {
 
 @media (max-width: 768px) {
   .photo-ring {
-    --d: min(140vh, 150vw);
+    --d: min(170vh, 175vw);
   }}
 
 @media (prefers-reduced-motion: reduce) {
