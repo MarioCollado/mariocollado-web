@@ -260,14 +260,32 @@ const cells = [
   .cell:has(.release) .cell__title {
     text-align: left;
   }
+  .cell:has(.release) .cell__inner {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+  @media (min-width: 768px) {
+    .cell:has(.release) .cell__inner {
+      max-width: 44rem;
+      padding-left: 3.5rem;
+      padding-right: 3.5rem;
+    }
+  }
   .release {
     display: grid;
     justify-items: start;
     gap: 1.5rem;
   }
+  @media (min-width: 768px) {
+    .release {
+      grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+      align-items: center;
+      gap: 2rem;
+    }
+  }
   .release__record {
     position: relative;
-    width: min(100%, 14rem);
+    width: min(100%, 10rem);
     aspect-ratio: 1 / 1;
     border-radius: 50%;
     background:
@@ -307,6 +325,14 @@ const cells = [
     padding-top: 1rem;
     text-align: left;
   }
+  @media (min-width: 768px) {
+    .release__info {
+      border-top: 0;
+      border-left: 1px dotted var(--line);
+      padding-top: 0;
+      padding-left: 2rem;
+    }
+  }
   .release__links {
     display: flex;
     flex-wrap: wrap;
@@ -315,6 +341,7 @@ const cells = [
   .release__btn {
     display: inline-flex;
     align-items: center;
+    white-space: nowrap;
     padding: 0.75rem 1.5rem;
     border: 1px solid currentColor;
     border-radius: 40px;
@@ -325,7 +352,7 @@ const cells = [
     transition: background-color 0.3s ease, color 0.3s ease;
   }
   .release__btn:hover {
-    background-color: currentColor;
+    background-color: var(--fg);
     color: var(--bg);
   }
   @keyframes release-spin {
