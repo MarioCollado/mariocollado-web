@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+// @ts-expect-error react-dom is installed at runtime, but its type declarations are missing.
 import { createPortal } from "react-dom";
 import type { Photo } from "../data/photos";
 
