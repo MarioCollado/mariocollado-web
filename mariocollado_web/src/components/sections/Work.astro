@@ -12,6 +12,7 @@ const FILM_YOUTUBE_ID = "0HbEUKXJqHM";
 // Enlace al canal de YouTube (pon la URL completa cuando la tengas).
 const FILM_CHANNEL_URL = "https://www.youtube.com/@mcollado";
 const renaissanceUrl = "https://open.spotify.com/album/7bqMbjBDH5YXqErJmON5nd";
+const spotifyArtistUrl = "https://open.spotify.com/artist/00AHCB6E3AOUE1fZ8j1tde";
 const gymlogUrl = "https://github.com/MarioCollado/personal_daily_app_v0/tree/main/gymlog";
 const liveCueFeatures = ["setlists", "osc", "remote"] as const;
 
@@ -60,7 +61,10 @@ const cells = [
                 </div>
                 <div class="release__info">
                   <p class="mb-4 text-base leading-relaxed">{t("work.renaissance.desc")}</p>
-                  <a href={renaissanceUrl} target="_blank" rel="noopener noreferrer" class="release__btn font-mono">{t("work.renaissance.link")}</a>
+                  <div class="release__links">
+                    <a href={renaissanceUrl} target="_blank" rel="noopener noreferrer" class="release__btn font-mono">{t("work.renaissance.link")}</a>
+                    <a href={spotifyArtistUrl} target="_blank" rel="noopener noreferrer" class="release__btn font-mono">{t("work.renaissance.profile")}</a>
+                  </div>
                 </div>
               </div>
             </>
@@ -254,11 +258,11 @@ const cells = [
   }
 
   .cell:has(.release) .cell__title {
-    text-align: center;
+    text-align: left;
   }
   .release {
     display: grid;
-    justify-items: center;
+    justify-items: start;
     gap: 1.5rem;
   }
   .release__record {
@@ -301,7 +305,12 @@ const cells = [
     width: 100%;
     border-top: 1px dotted var(--line);
     padding-top: 1rem;
-    text-align: center;
+    text-align: left;
+  }
+  .release__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
   .release__btn {
     display: inline-flex;

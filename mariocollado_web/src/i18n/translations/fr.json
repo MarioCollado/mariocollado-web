@@ -60,7 +60,8 @@
       "kind": "Musique",
       "title": "La Renaissance",
       "desc": "Un projet musical et une publication indépendante.",
-      "link": "Écouter sur Spotify"
+      "link": "Écouter sur Spotify",
+      "profile": "Profil sur Spotify"
     },
     "ableset": {
       "title": "ABLESET",
