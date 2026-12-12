@@ -54,9 +54,15 @@ const cells = [
 
           {cell.logo === "work_2" && (
             <>
-              <img src="/assets/covers/la-renaissance.png" alt={t("work.renaissance.title")} class="cell__cover mb-4" onerror="this.remove()" />
-              <p class="mb-4 text-base leading-relaxed">{t("work.renaissance.desc")}</p>
-              <a href={renaissanceUrl} target="_blank" rel="noopener noreferrer" class="font-mono text-xs uppercase tracking-widest underline underline-offset-4">{t("work.renaissance.link")}</a>
+              <div class="release">
+                <div class="release__record">
+                  <img src="/assets/covers/la-renaissance.png" alt={t("work.renaissance.title")} class="release__cover" onerror="this.remove()" />
+                </div>
+                <div class="release__info">
+                  <p class="mb-4 text-base leading-relaxed">{t("work.renaissance.desc")}</p>
+                  <a href={renaissanceUrl} target="_blank" rel="noopener noreferrer" class="release__btn font-mono">{t("work.renaissance.link")}</a>
+                </div>
+              </div>
             </>
           )}
 
@@ -244,6 +250,79 @@ const cells = [
     }
     .cell[data-open="true"] .cell__inner {
       padding-bottom: 2rem;
+    }
+  }
+
+  .release {
+    display: grid;
+    justify-items: center;
+    gap: 1.5rem;
+  }
+  .release__record {
+    position: relative;
+    width: min(100%, 14rem);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, transparent 0 30%, rgba(255, 255, 255, 0.06) 30.5% 31%, transparent 31.5% 40%, rgba(255, 255, 255, 0.05) 40.5% 41%, transparent 41.5% 56%, rgba(255, 255, 255, 0.05) 56.5% 57%, transparent 57.5%),
+      #151614;
+    box-shadow: 0 0 0 1px var(--line);
+    animation: release-spin 8s linear infinite;
+    animation-play-state: paused;
+  }
+  .release:hover .release__record {
+    animation-play-state: running;
+  }
+  .release__record::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: var(--bg);
+    transform: translate(-50%, -50%);
+  }
+  .release__cover {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 42%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .release__info {
+    width: 100%;
+    border-top: 1px dotted var(--line);
+    padding-top: 1rem;
+    text-align: center;
+  }
+  .release__btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid currentColor;
+    border-radius: 40px;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  .release__btn:hover {
+    background-color: currentColor;
+    color: var(--bg);
+  }
+  @keyframes release-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .release__record {
+      animation: none;
     }
   }
 </style>
